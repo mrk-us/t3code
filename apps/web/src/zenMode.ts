@@ -31,7 +31,7 @@ let zenPanels: OpenPanels | null = null;
 // Chrome that zen mode hides marks itself with data-zen-chrome="top" | "bottom" | "left".
 const ZEN_CHROME = "[data-zen-chrome]";
 const ZEN_OFFSET_PX = 12;
-// The breadcrumb and composer that zen mode moves into the freed space.
+// The breadcrumb that zen mode moves into the freed space.
 const ZEN_FLIP = "[data-zen-flip]";
 
 type RouteParams = Parameters<typeof resolveThreadRouteTarget>[0];

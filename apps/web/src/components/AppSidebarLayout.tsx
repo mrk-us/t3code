@@ -42,11 +42,7 @@ import {
 import { BackgroundThreadAnnouncer } from "./BackgroundThreadAnnouncer";
 import { HistorySwipeNavigation } from "./HistorySwipeNavigation";
 import ThreadSidebar from "./Sidebar";
-import {
-  AppNavigationToolbar,
-  HistoryNavigationButton,
-  SidebarFloatingFooter,
-} from "./sidebar/SidebarChrome";
+import { HistoryNavigationButton, SidebarFloatingFooter } from "./sidebar/SidebarChrome";
 import { isAppModalPage } from "./sidebar/mainAppLocation";
 import type { SidebarRouteReveal } from "./sidebar/routeReveal";
 import {
@@ -538,7 +534,6 @@ export function AppSidebarLayout({
     "--sidebar-width": `${clampThreadSidebarWidth(sidebarWidth, sidebarMinimumWidth, sidebarMaximumWidth)}px`,
     "--panel-animation-duration": `${panelAnimationDurationMs}ms`,
     "--sidebar-panel-bottom-inset": `calc(env(safe-area-inset-bottom) + 0.75rem + ${footerHeight + SIDEBAR_PANEL_FOOTER_GAP_PX}px)`,
-    ...(showSidebar ? { "--app-toolbar-clearance": "2.75rem" } : {}),
     ...windowControlsInsetStyle,
   } as CSSProperties;
 
@@ -577,12 +572,7 @@ export function AppSidebarLayout({
           </Sidebar>
         ) : null}
         {children}
-        {showSidebar ? (
-          <>
-            <SidebarFloatingFooter ref={observeFooterHeight} />
-            <AppNavigationToolbar />
-          </>
-        ) : null}
+        {showSidebar ? <SidebarFloatingFooter ref={observeFooterHeight} /> : null}
         <BackgroundThreadAnnouncer />
         <SidebarControl showSidebar={showSidebar} />
         {isElectron ? <HistorySwipeNavigation /> : null}

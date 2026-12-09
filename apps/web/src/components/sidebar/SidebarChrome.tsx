@@ -2,13 +2,12 @@ import {
   Activity01Icon,
   ArrowLeftIcon,
   ArrowRightIcon,
-  ChatFeedback01Icon,
   CircleDotDashedIcon,
   GitPullRequestIcon,
   Settings02Icon,
 } from "~/lib/icons";
-import { type ComponentProps, type ReactNode } from "react";
-import { useGT } from "gt-react";
+import type { ReactNode } from "react";
+import { T, useGT } from "gt-react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 
 import { useAtomValue } from "@effect/atom-react";
@@ -20,18 +19,12 @@ import {
   type HistoryDirection,
 } from "../../navigationHistory";
 import { primaryServerKeybindingsAtom } from "../../state/server";
-import { cn } from "../../lib/utils";
 import { useIssuesSupported, usePullRequestsSupported } from "../../state/environments";
 import { Button } from "../ui/button";
-import { SidebarMenu } from "../ui/sidebar";
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebarMobile } from "../ui/sidebar";
 import { readPullRequestListPreferences } from "../pullRequest/pullRequestListPreferences";
 import { readIssueListPreferences } from "../issue/issueListPreferences";
-import {
-  isAppModalPage,
-  isSidebarUtilityPage,
-  useCloseAppModal,
-  useNavigateToMainApp,
-} from "./mainAppLocation";
+import { isSidebarUtilityPage, useNavigateToMainApp } from "./mainAppLocation";
 import { SidebarThreadUndoNotice } from "./SidebarThreadUndoNotice";
 import { SidebarHostPressureWarning } from "./SidebarHostPressureWarning";
 import { SidebarProviderUpdatePill } from "./SidebarProviderUpdatePill";
@@ -74,7 +67,7 @@ export function HistoryNavigationButton({ direction }: { direction: HistoryDirec
   );
 }
 
-/** The update control, undo notice and update warnings, floating at the bottom left. */
+/** Navigation, the update control, undo notice and update warnings, floating at the bottom left. */
 export function SidebarFloatingFooter({ ref }: { ref?: (node: HTMLDivElement | null) => void }) {
   return (
     <div
@@ -86,133 +79,121 @@ export function SidebarFloatingFooter({ ref }: { ref?: (node: HTMLDivElement | n
       <SidebarHostPressureWarning />
       <SidebarProviderUpdatePill />
       <SidebarUpdateArchitectureWarning />
-      <SidebarMenu className="flex-row items-center empty:hidden">
-        <SidebarUpdatePill />
-        <SidebarThreadUndoNotice />
-      </SidebarMenu>
+      <SidebarUtilityMenu />
     </div>
   );
 }
 
-type AppNavigationDestination = "threads" | "pull-requests" | "issues" | "usage" | "settings";
-
-function resolveAppNavigationDestination(pathname: string): AppNavigationDestination | null {
-  if (pathname === "/usage") return "usage";
-  if (pathname === "/settings" || pathname.startsWith("/settings/")) return "settings";
-  if (pathname === "/pull-requests") return "pull-requests";
-  if (pathname === "/issues") return "issues";
-  if (isAppModalPage(pathname) || isSidebarUtilityPage(pathname)) return null;
-  return "threads";
-}
-
-function AppNavigationButton({
-  active,
-  className,
-  ...props
-}: ComponentProps<"button"> & { active: boolean }) {
-  return (
-    <button
-      type="button"
-      aria-current={active ? "page" : undefined}
-      className={cn(
-        "inline-flex size-8 cursor-pointer items-center justify-center rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset [&>svg]:size-4 [&>svg]:shrink-0",
-        active
-          ? "bg-accent text-accent-foreground"
-          : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
-
-function AppNavigationItem({
-  active,
+function SidebarUtilityItem({
   icon,
   label,
   onClick,
 }: {
-  active: boolean;
   icon: ReactNode;
   label: string;
   onClick: () => void;
 }) {
   return (
-    <SharedTooltipTrigger
-      render={<AppNavigationButton active={active} aria-label={label} onClick={onClick} />}
-      label={label}
-      side="top"
-    >
-      {icon}
-    </SharedTooltipTrigger>
+    <SidebarMenuItem className="shrink-0">
+      <SharedTooltipTrigger
+        render={
+          <SidebarMenuButton aria-label={label} onClick={onClick} size="icon">
+            {icon}
+          </SidebarMenuButton>
+        }
+        label={label}
+      />
+    </SidebarMenuItem>
   );
 }
 
-/** Threads, Pull requests, Issues, Usage and Settings, floating centered at the bottom. */
-export function AppNavigationToolbar() {
-  const gt = useGT();
+function SidebarUtilityMenu() {
   const navigate = useNavigate();
   const navigateToMainApp = useNavigateToMainApp();
-  const closeAppModal = useCloseAppModal();
-  const pathname = useLocation({ select: (location) => location.pathname });
+  const gt = useGT();
+  const { isMobile, setOpenMobile } = useSidebarMobile();
+  const isOnUtilityPage = useLocation({
+    select: (location) => isSidebarUtilityPage(location.pathname),
+  });
   const pullRequestsSupported = usePullRequestsSupported();
   const issuesSupported = useIssuesSupported();
   const [hiddenEntries] = useHiddenNavigationEntries();
-  const destination = resolveAppNavigationDestination(pathname);
+  const closeMobileSidebar = () => {
+    if (isMobile) {
+      setOpenMobile(false);
+    }
+  };
+  const handlePullRequestsClick = () => {
+    closeMobileSidebar();
+    void navigate({
+      to: "/pull-requests",
+      search: readPullRequestListPreferences(),
+    });
+  };
+  const handleIssuesClick = () => {
+    closeMobileSidebar();
+    void navigate({ to: "/issues", search: readIssueListPreferences() });
+  };
+  const handleSettingsClick = () => {
+    closeMobileSidebar();
+    void navigate({ to: "/settings" });
+  };
+  const handleUsageClick = () => {
+    closeMobileSidebar();
+    void navigate({ to: "/usage" });
+  };
+  const handleBackClick = () => {
+    closeMobileSidebar();
+    void navigateToMainApp();
+  };
 
   return (
-    <nav
-      aria-label={gt`App navigation`}
-      className="dropdown-glass fixed bottom-[calc(env(safe-area-inset-bottom)+0.75rem+var(--thread-terminal-drawer-height,0px))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-0.5 rounded-full p-1"
-      data-app-navigation-toolbar=""
-      data-zen-chrome="bottom"
-    >
-      <AppNavigationItem
-        active={destination === "threads"}
-        icon={<ChatFeedback01Icon />}
-        label={gt`Threads`}
-        onClick={() => {
-          if (isAppModalPage(pathname)) void closeAppModal();
-          else if (isSidebarUtilityPage(pathname)) void navigateToMainApp();
-        }}
-      />
-      {pullRequestsSupported && !hiddenEntries.includes("pullRequests") ? (
-        <AppNavigationItem
-          active={destination === "pull-requests"}
-          icon={<GitPullRequestIcon />}
-          label={gt`Pull requests`}
-          onClick={() =>
-            void navigate({ to: "/pull-requests", search: readPullRequestListPreferences() })
-          }
-        />
-      ) : null}
-      {issuesSupported && !hiddenEntries.includes("issues") ? (
-        <AppNavigationItem
-          active={destination === "issues"}
-          icon={<CircleDotDashedIcon />}
-          label={gt({ context: "sidebar link to the list of issues" })`Issues`}
-          onClick={() => void navigate({ to: "/issues", search: readIssueListPreferences() })}
-        />
-      ) : null}
-      {!hiddenEntries.includes("usage") ? (
-        <UsageLimitsHoverCard
-          trigger={
-            <AppNavigationButton
-              active={destination === "usage"}
-              aria-label={gt`Usage`}
-              onClick={() => void navigate({ to: "/usage" })}
-            >
-              <Activity01Icon />
-            </AppNavigationButton>
-          }
-        />
-      ) : null}
-      <AppNavigationItem
-        active={destination === "settings"}
-        icon={<Settings02Icon />}
-        label={gt`Settings`}
-        onClick={() => void navigate({ to: "/settings" })}
-      />
-    </nav>
+    <SidebarMenu className="flex-row items-center">
+      {isOnUtilityPage ? (
+        <SidebarMenuItem className="min-w-0 flex-1">
+          <SidebarMenuButton onClick={handleBackClick}>
+            <ArrowLeftIcon />
+            <span>
+              <T>Back</T>
+            </span>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      ) : (
+        <>
+          <SidebarUtilityItem
+            icon={<Settings02Icon />}
+            label={gt`Settings`}
+            onClick={handleSettingsClick}
+          />
+          {pullRequestsSupported && !hiddenEntries.includes("pullRequests") ? (
+            <SidebarUtilityItem
+              icon={<GitPullRequestIcon />}
+              label={gt`Pull requests`}
+              onClick={handlePullRequestsClick}
+            />
+          ) : null}
+          {issuesSupported && !hiddenEntries.includes("issues") ? (
+            <SidebarUtilityItem
+              icon={<CircleDotDashedIcon />}
+              label={gt({ context: "sidebar link to the list of issues" })`Issues`}
+              onClick={handleIssuesClick}
+            />
+          ) : null}
+          {!hiddenEntries.includes("usage") ? (
+            <SidebarMenuItem className="shrink-0">
+              <UsageLimitsHoverCard
+                trigger={
+                  <SidebarMenuButton aria-label={gt`Usage`} onClick={handleUsageClick} size="icon">
+                    <Activity01Icon />
+                  </SidebarMenuButton>
+                }
+              />
+            </SidebarMenuItem>
+          ) : null}
+        </>
+      )}
+      <SidebarThreadUndoNotice />
+      <SidebarUpdatePill />
+    </SidebarMenu>
   );
 }

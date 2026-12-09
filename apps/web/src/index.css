@@ -2901,11 +2901,10 @@ code {
   transition: left 200ms var(--ease-out-strong) 150ms;
 }
 
-/* Zen mode drops the space the hidden chrome held: titles move to the corner and the
-   composer to the bottom. zenMode.ts animates that shift. */
+/* Zen mode drops the space the hidden chrome held: titles move to the corner.
+   zenMode.ts animates that shift. */
 :root[data-zen-mode] [data-slot="sidebar-wrapper"] {
   --workspace-titlebar-content-left: calc(var(--workspace-controls-left) + 0.25rem) !important;
-  --app-toolbar-clearance: 0px !important;
 }
 
 /* Zen mode hides the app chrome, including chrome that mounts while it is on. */
