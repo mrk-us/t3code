@@ -93,6 +93,7 @@ export const EllipsisIcon = icon(Hugeicons.EllipsisIcon);
 export const EqualSignSquareIcon = icon(Hugeicons.EqualSignSquareIcon);
 export const EraserIcon = icon(Hugeicons.EraserIcon);
 export const ExternalLinkIcon = icon(Hugeicons.ExternalLinkIcon);
+export const ExpandIcon = icon(Hugeicons.ExpandIcon);
 export const EyeIcon = icon(Hugeicons.EyeIcon);
 export const EyeOffIcon = icon(Hugeicons.EyeOffIcon);
 export const FileBracesIcon = icon(Hugeicons.FileBracesIcon);
