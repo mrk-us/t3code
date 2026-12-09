@@ -56,6 +56,7 @@ import { PanelTabCloseButton } from "~/components/ui/panel-tab-close-button";
 import { stackedThreadToast, toastManager } from "~/components/ui/toast";
 import { readTextFromClipboard, writeTextToClipboard } from "~/hooks/useCopyToClipboard";
 import { cn } from "~/lib/utils";
+import { composerSurfaceColorsClassName } from "./chat/ComposerSurface";
 import { type TerminalContextSelection } from "~/lib/terminalContext";
 import {
   GhosttyTerminalSurface,
@@ -231,6 +232,14 @@ export function synchronizeTerminalSession(
   }
   return nextCursor;
 }
+
+// The bottom drawer is a card like the composer above it. The terminal paints opaque, so its
+// background is the composer's glass already blended over the page.
+const DRAWER_CARD_CLASS_NAME = cn(
+  composerSurfaceColorsClassName,
+  "z-45 mx-auto w-full max-w-(--chat-content-max-width) shrink-0 rounded-2xl border border-(--chat-composer-contrast-outline) bg-(--terminal-background) shadow-composer dark:shadow-none",
+  "[--terminal-background:color-mix(in_srgb,var(--chat-composer-glass-surface)_var(--glass-opacity),var(--background))]",
+);
 
 function parseTerminalColor(value: string, fallback: GhosttyColor): GhosttyColor {
   if (typeof document === "undefined") return fallback;
@@ -1935,8 +1944,8 @@ export default function ThreadTerminalDrawer({
         data-thread-terminal-drawer
         data-terminal-owner={isPanel ? "right-panel" : "drawer"}
         className={cn(
-          "relative flex min-w-0 flex-col overflow-hidden bg-background",
-          isPanel ? "h-full flex-1" : "z-45 shrink-0 border-t border-border/80",
+          "relative flex min-w-0 flex-col overflow-hidden",
+          isPanel ? "h-full flex-1 bg-background" : DRAWER_CARD_CLASS_NAME,
         )}
         style={isPanel ? undefined : { height: `var(${DRAG_HEIGHT_PROPERTY}, ${drawerHeight}px)` }}
       >
@@ -1965,8 +1974,8 @@ export default function ThreadTerminalDrawer({
       data-thread-terminal-drawer
       data-terminal-owner={isPanel ? "right-panel" : "drawer"}
       className={cn(
-        "relative flex min-w-0 flex-col overflow-hidden bg-background",
-        isPanel ? "h-full flex-1" : "z-45 shrink-0 border-t border-border/80",
+        "relative flex min-w-0 flex-col overflow-hidden",
+        isPanel ? "h-full flex-1 bg-background" : DRAWER_CARD_CLASS_NAME,
       )}
       style={isPanel ? undefined : { height: `var(${DRAG_HEIGHT_PROPERTY}, ${drawerHeight}px)` }}
     >

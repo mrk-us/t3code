@@ -13,6 +13,7 @@ import { lazy, memo, Suspense, useEffect } from "react";
 import { useComposerDraftStore } from "../composerDraftStore";
 import { useStableCallback } from "../hooks/useStableCallback";
 import { preloadChunk, trackRequiredChunkLoad } from "../lib/chunkReloadGuard";
+import { observeResize } from "../lib/observeResize";
 import type { TerminalContextSelection } from "../lib/terminalContext";
 import { focusActiveDrawerTerminal, focusTerminal } from "../lib/terminalFocus";
 import { cn } from "~/lib/utils";
@@ -202,6 +203,23 @@ export const PersistentThreadTerminalDrawer = memo(function PersistentThreadTerm
     onAddTerminalContext(selection);
   };
 
+  // The app toolbar and floating footer are fixed to the window, so they read this to sit above
+  // the open drawer instead of over it.
+  const publishDrawerHeight = (node: HTMLDivElement | null) => {
+    if (!node || !active) return;
+    const root = document.documentElement;
+    const stop = observeResize(node, () => {
+      root.style.setProperty(
+        "--thread-terminal-drawer-height",
+        `${node.getBoundingClientRect().height}px`,
+      );
+    });
+    return () => {
+      stop();
+      root.style.removeProperty("--thread-terminal-drawer-height");
+    };
+  };
+
   if (!project || (!terminalUiState.terminalOpen && !active) || !cwd) {
     return null;
   }
@@ -209,6 +227,7 @@ export const PersistentThreadTerminalDrawer = memo(function PersistentThreadTerm
   return (
     <Suspense fallback={null}>
       <div
+        ref={publishDrawerHeight}
         className={cn(
           "grid shrink-0 overflow-clip",
           active ? (visible ? "grid-rows-[1fr]" : "grid-rows-[0fr]") : "hidden",
@@ -217,7 +236,7 @@ export const PersistentThreadTerminalDrawer = memo(function PersistentThreadTerm
           active && visible && "[[data-panel-animations=true]_&]:starting:grid-rows-[0fr]!",
         )}
       >
-        <div className="min-h-0 overflow-clip">
+        <div className="chat-composer-lane min-h-0 overflow-clip pb-3">
           <ThreadTerminalDrawer
             threadRef={threadRef}
             threadId={threadId}
