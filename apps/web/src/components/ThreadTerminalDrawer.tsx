@@ -1337,12 +1337,11 @@ function TerminalSessionViewport({
       containerRef.current = null;
     };
   };
+  // The surface sizes its grid to the mount's client box, so the padding sits outside the mount.
   return (
-    <div
-      ref={attachContainer}
-      tabIndex={-1}
-      className="relative h-full w-full overflow-hidden bg-(--terminal-background)"
-    />
+    <div className="h-full w-full bg-(--terminal-background) p-4">
+      <div ref={attachContainer} tabIndex={-1} className="relative h-full w-full overflow-hidden" />
+    </div>
   );
 }
 

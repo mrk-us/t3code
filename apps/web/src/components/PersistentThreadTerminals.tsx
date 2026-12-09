@@ -203,8 +203,8 @@ export const PersistentThreadTerminalDrawer = memo(function PersistentThreadTerm
     onAddTerminalContext(selection);
   };
 
-  // The app toolbar and floating footer are fixed to the window, so they read this to sit above
-  // the open drawer instead of over it.
+  // The app toolbar is fixed to the window, so it reads this to sit above the open drawer
+  // instead of over it.
   const publishDrawerHeight = (node: HTMLDivElement | null) => {
     if (!node || !active) return;
     const root = document.documentElement;

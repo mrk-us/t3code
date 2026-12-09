@@ -89,7 +89,7 @@ export function SidebarFloatingFooter({ ref }: { ref?: (node: HTMLDivElement | n
   return (
     <div
       ref={ref}
-      className="pointer-events-none fixed bottom-[calc(env(safe-area-inset-bottom)+0.75rem+var(--thread-terminal-drawer-height,0px))] left-[calc(env(safe-area-inset-left)+0.5rem)] z-40 flex w-[calc(var(--sidebar-width)-1rem)] max-w-[calc(100vw-1rem)] flex-col gap-2 *:pointer-events-auto"
+      className="pointer-events-none fixed bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] left-[calc(env(safe-area-inset-left)+0.5rem)] z-40 flex w-[calc(var(--sidebar-width)-1rem)] max-w-[calc(100vw-1rem)] flex-col gap-2 *:pointer-events-auto"
       data-sidebar-floating-footer=""
       data-zen-chrome="bottom"
     >
