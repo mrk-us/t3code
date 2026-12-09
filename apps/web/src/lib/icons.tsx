@@ -105,6 +105,7 @@ export const FileSpreadsheetIcon = icon(Hugeicons.FileSpreadsheetIcon);
 export const FileTextIcon = icon(Hugeicons.FileTextIcon);
 export const FilesIcon = icon(Hugeicons.FilesIcon);
 export const FilmIcon = icon(Hugeicons.FilmIcon);
+export const FilterMailIcon = icon(Hugeicons.FilterMailIcon);
 export const FlaskConicalIcon = icon(Hugeicons.FlaskConicalIcon);
 export const FlaskConicalOffIcon = icon(Hugeicons.FlaskConicalOffIcon);
 export const FoldVerticalIcon = icon(Hugeicons.FoldVerticalIcon);
