@@ -3,7 +3,7 @@ import {
   LayoutAlignRightIcon,
   EqualSignSquareIcon,
   ExpandIcon,
-  Minimize02Icon,
+  ShrinkIcon,
 } from "~/lib/icons";
 import { useGT } from "gt-react";
 import { memo, type ReactNode, useLayoutEffect, useRef } from "react";
@@ -194,7 +194,7 @@ export const RightPanelMaximizeControl = memo(function RightPanelMaximizeControl
           variant="ghost"
           size="sm"
         >
-          {maximized ? <Minimize02Icon className="size-4" /> : <ExpandIcon className="size-4" />}
+          {maximized ? <ShrinkIcon className="size-4" /> : <ExpandIcon className="size-4" />}
         </Toggle>
       }
       label={tooltipLabel}

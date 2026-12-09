@@ -233,6 +233,7 @@ export const ShieldCheckIcon = icon(Hugeicons.ShieldCheckIcon);
 export const ShieldIcon = icon(Hugeicons.ShieldIcon);
 export const ShieldOffIcon = icon(Hugeicons.ShieldOffIcon);
 export const ShieldQuestionMarkIcon = icon(Hugeicons.ShieldQuestionMarkIcon);
+export const ShrinkIcon = icon(Hugeicons.ShrinkIcon);
 export const ShuffleIcon = icon(Hugeicons.ShuffleIcon);
 export const SlidersHorizontalIcon = icon(Hugeicons.SlidersHorizontalIcon);
 export const SmartphoneIcon = icon(Hugeicons.SmartphoneIcon);

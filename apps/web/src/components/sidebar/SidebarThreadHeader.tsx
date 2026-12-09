@@ -5,6 +5,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   type RefObject,
+  useRef,
 } from "react";
 
 import { Button } from "../ui/button";
@@ -38,12 +39,16 @@ export function SidebarThreadSearchField({
 }: SidebarThreadSearchFieldProps) {
   const gt = useGT();
   const history = useSearchQueryHistoryStore();
+  const fieldRef = useRef<HTMLDivElement>(null);
   const resultsVisible = isSearching && searchResultCount > 0;
   // Shrinking results can remove the active option; never leave aria-activedescendant pointing at it.
   const activeResultExists = resultsVisible && activeSearchResultIndex < searchResultCount;
 
   return (
-    <div className="glass-fill glass-edge flex h-9 min-w-0 items-center gap-2 rounded-2xl px-2.5 text-sm font-medium text-sidebar-muted-foreground focus-within:text-sidebar-foreground">
+    <div
+      ref={fieldRef}
+      className="glass-fill glass-edge flex h-9 min-w-0 items-center gap-2 rounded-2xl px-2.5 text-sm font-medium text-sidebar-muted-foreground focus-within:text-sidebar-foreground"
+    >
       <SearchIcon className="size-4 shrink-0" />
       <SidebarInput
         ref={searchInputRef}
@@ -58,7 +63,7 @@ export function SidebarThreadSearchField({
           // Moving to the recent-searches menu keeps the field open; the menu returns focus here.
           if (
             event.relatedTarget instanceof Node &&
-            event.currentTarget.parentElement?.contains(event.relatedTarget)
+            fieldRef.current?.contains(event.relatedTarget)
           ) {
             return;
           }
