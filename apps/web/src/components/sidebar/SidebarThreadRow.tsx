@@ -43,27 +43,28 @@ import type { TimestampFormat } from "@t3tools/contracts/settings";
 import {
   AlarmClockIcon,
   AlarmClockOffIcon,
-  ArrowRightLeftIcon,
+  ArrowLeftRightIcon,
   BotIcon,
   CheckIcon,
-  CircleAlertIcon,
+  AlertCircleIcon,
   CircleCheckIcon,
   CircleDashedIcon,
   CircleDotDashedIcon,
   ClockIcon,
   FolderGit2Icon,
   GitBranchIcon,
-  MessageCircleQuestionIcon,
+  MessageCircleQuestionMarkIcon,
   PinIcon,
   PinOffIcon,
-  ShieldQuestionIcon,
+  ShieldQuestionMarkIcon,
   SquarePenIcon,
   TerminalIcon,
-  Undo2Icon,
+  Undo02Icon,
   UnplugIcon,
   UserRoundIcon,
   XIcon,
-} from "lucide-react";
+} from "~/lib/icons";
+import { animate } from "motion";
 import {
   memo,
   Fragment,
@@ -137,6 +138,7 @@ import { ThreadSearchMatchExcerpt } from "../ThreadSearchMatch";
 import { makeWorkspaceFileDropHandlers } from "../chat/workspaceFileDrop";
 import { preloadThreadPullRequestsPanel } from "../chat/rightPanelSurfacePreload";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
+import { fadeTransition, prefersReducedMotion } from "~/lib/motionTokens";
 import { getTriggerDisplayModelName } from "../chat/providerIconUtils";
 import { shouldShowInstanceBadge, type ProviderInstanceEntry } from "../../providerInstances";
 import { useThreadRunningTerminalIds } from "../../state/terminalSessions";
@@ -400,7 +402,7 @@ function SidebarThreadTooltip({
         <SidebarThreadHostPressureLine environmentId={thread.environmentId} threadId={thread.id} />
         {branchMismatch ? (
           <div className="flex min-w-0 items-start gap-2 text-warning">
-            <CircleAlertIcon aria-hidden className="mt-0.5 size-3 shrink-0 stroke-current" />
+            <AlertCircleIcon aria-hidden className="mt-0.5 size-3 shrink-0 stroke-current" />
             <div className="min-w-0 flex-1 wrap-break-word">
               <T>You're currently checked out on another branch.</T>
             </div>
@@ -430,7 +432,7 @@ function SidebarThreadTooltip({
         ) : null}
         {previousProviderNames.length > 0 ? (
           <div className="flex min-w-0 items-center gap-2">
-            <ArrowRightLeftIcon className="size-3 shrink-0 stroke-muted-foreground" />
+            <ArrowLeftRightIcon className="size-3 shrink-0 stroke-muted-foreground" />
             <div className="min-w-0 truncate text-foreground/75">
               <T>
                 Handed off from <Var>{previousProviderNames.join(", ")}</Var>
@@ -456,7 +458,7 @@ function SidebarThreadTooltip({
               thread.runtime.lastErrorClass === "usage_limit" ? "text-warning" : "text-error",
             )}
           >
-            <CircleAlertIcon className="size-3 shrink-0 stroke-current" />
+            <AlertCircleIcon className="size-3 shrink-0 stroke-current" />
             <div className="min-w-0 truncate">
               {thread.runtime.lastErrorClass === "usage_limit"
                 ? gt`Usage limit reached`
@@ -643,7 +645,7 @@ const dropVerbBadge: Record<SidebarDropVerb, ReactNode> = {
   ),
   unsettle: (
     <>
-      <Undo2Icon aria-hidden className="size-3" />
+      <Undo02Icon aria-hidden className="size-3" />
       <T>Un-settle</T>
     </>
   ),
@@ -659,10 +661,10 @@ const TOP_STATUS_ICONS = {
   connection: UnplugIcon,
   working: CircleDashedIcon,
   waiting: CircleDotDashedIcon,
-  input: MessageCircleQuestionIcon,
+  input: MessageCircleQuestionMarkIcon,
   request: UserRoundIcon,
-  approval: ShieldQuestionIcon,
-  failed: CircleAlertIcon,
+  approval: ShieldQuestionMarkIcon,
+  failed: AlertCircleIcon,
   done: CircleCheckIcon,
   woke: AlarmClockIcon,
 } as const;
@@ -1050,6 +1052,16 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   const threadPrefetch = useThreadIntentPrefetch(threadRef);
   // A preview's sample thread does not exist on the server, so hovering it fetches nothing.
   const intentPrefetch = props.preview ? NO_INTENT_PREFETCH : threadPrefetch;
+  const rowActionsRef = useRef<HTMLSpanElement>(null);
+  // The status slot swaps in CSS; the actions cascade in on a mouse hover so moving down the list stays quiet.
+  const handleRowPointerEnter = (event: ReactPointerEvent) => {
+    intentPrefetch.onPointerEnter?.(event);
+    const items = rowActionsRef.current ? Array.from(rowActionsRef.current.children) : [];
+    if (event.pointerType !== "mouse" || items.length === 0) return;
+    const delay = (index: number) => index * 0.02;
+    animate(items, { opacity: [0, 1] }, { ...fadeTransition(0.1), delay });
+    if (!prefersReducedMotion()) animate(items, { x: [4, 0] }, { ...fadeTransition(0.12), delay });
+  };
   const handleClick = (event: ReactMouseEvent) => {
     onThreadClick(event, threadRef);
   };
@@ -1174,24 +1186,28 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   };
 
   const rowSurfaceClassName = cn(
-    "group/sidebar-row relative w-full cursor-pointer overflow-hidden rounded-md text-left outline-none select-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+    "group/sidebar-row relative w-full cursor-pointer overflow-hidden rounded-2xl text-left outline-none select-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
     variantAction === "unsettle" &&
       !props.isActive &&
       "[&:not(:hover):not(:focus-within)_*:not(.live-activity-focus_*)]:text-secondary-label",
     props.isActive
-      ? "bg-sidebar-row-active text-sidebar-foreground light:ring-1 light:ring-inset light:ring-sidebar-border/70"
+      ? "glass-fill glass-edge text-sidebar-foreground"
       : isSelected || props.sweepAction !== null
         ? "bg-sidebar-row-selected text-sidebar-foreground light:ring-1 light:ring-inset light:ring-sidebar-border/70"
         : hasUnsentDraft
           ? cn(draftSurfaceClassName, "text-sidebar-foreground")
           : shouldRecede
-            ? "text-sidebar-muted-foreground/75 hover:bg-sidebar-row-hover hover:text-sidebar-foreground"
-            : "bg-transparent text-sidebar-foreground hover:bg-sidebar-row-hover",
+            ? "text-sidebar-muted-foreground/75 hover:glass-fill hover:text-sidebar-foreground"
+            : "bg-transparent text-sidebar-foreground hover:glass-fill",
+    !props.isActive &&
+      !isSelected &&
+      props.sweepAction === null &&
+      "opacity-80 transition-opacity hover:opacity-100 focus-within:opacity-100 motion-reduce:transition-none",
     shouldRecede &&
       (status === "preparing" || status === "working") &&
       "opacity-70 transition-opacity hover:opacity-100 focus-within:opacity-100 motion-reduce:transition-none",
     isFileDragOver && "ring-1 ring-inset ring-primary/70",
-    isFileDragOver && !props.isActive && !isSelected && "bg-sidebar-row-hover",
+    isFileDragOver && !props.isActive && !isSelected && "glass-fill",
     props.sortable?.isDragging &&
       "bg-sidebar bg-linear-to-b from-sidebar-row-active to-sidebar-row-active text-sidebar-foreground opacity-100 shadow-lg",
   );
@@ -2025,7 +2041,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                       </>
                     }
                   >
-                    <Undo2Icon className="mb-px size-3.5" />
+                    <Undo02Icon className="mb-px size-3.5" />
                   </SharedTooltipTrigger>
                 ) : (
                   <span
@@ -2110,7 +2126,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             aria-busy={isRegeneratingTitle || undefined}
             className={rowSurfaceClassName}
             onClick={handleClick}
-            onPointerEnter={intentPrefetch.onPointerEnter}
+            onPointerEnter={handleRowPointerEnter}
             onPointerLeave={intentPrefetch.onPointerLeave}
             onPointerDown={intentPrefetch.onPointerDown}
             onDoubleClick={handleDoubleClick}
@@ -2167,7 +2183,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                     isWokeStatus && statusInSlot && !pendingSync
                       ? "pointer-events-auto"
                       : cn(
-                          "pointer-events-none group-has-[:focus-visible]/sidebar-status-slot:absolute group-has-[:focus-visible]/sidebar-status-slot:right-0 group-has-[:focus-visible]/sidebar-status-slot:opacity-0 group-any-hover/sidebar-row:absolute group-any-hover/sidebar-row:right-0 group-any-hover/sidebar-row:opacity-0",
+                          "pointer-events-none transition-opacity duration-100 ease-out-strong group-has-[:focus-visible]/sidebar-status-slot:absolute group-has-[:focus-visible]/sidebar-status-slot:right-0 group-has-[:focus-visible]/sidebar-status-slot:opacity-0 group-any-hover/sidebar-row:absolute group-any-hover/sidebar-row:right-0 group-any-hover/sidebar-row:opacity-0",
                           // The open menu takes the row's hover, so it holds the label where hover
                           // put it. A Woke label stays in the layout, or the buttons slide from
                           // under the pointer.
@@ -2184,6 +2200,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                 </span>
                 {props.settlementSupported || showSnoozeButton || hasUnsentDraft ? (
                   <span
+                    ref={rowActionsRef}
                     className={cn(
                       // Mouse clicks leave Settle focused; focus-within would pin controls over
                       // the status label after the pointer leaves. Use focus-visible instead.
@@ -2429,12 +2446,14 @@ export const SidebarSearchResultRow = memo(function SidebarSearchResultRow(props
               );
             }}
             className={cn(
-              "group/sidebar-row group/v2-row flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-1 text-left text-sm outline-none",
-              props.isHighlighted || props.isRouteActive
-                ? "bg-sidebar-row-active text-sidebar-foreground"
-                : "text-sidebar-muted-foreground/75 hover:bg-sidebar-row-hover hover:text-sidebar-foreground",
+              "group/sidebar-row group/v2-row flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-2xl px-2.5 py-1 text-left text-sm outline-none",
+              props.isRouteActive
+                ? "glass-fill glass-edge text-sidebar-foreground"
+                : props.isHighlighted
+                  ? "glass-fill text-sidebar-foreground"
+                  : "text-sidebar-muted-foreground/75 opacity-80 transition-opacity hover:glass-fill hover:text-sidebar-foreground hover:opacity-100 motion-reduce:transition-none",
               isFileDragOver && "ring-1 ring-inset ring-primary/70",
-              isFileDragOver && !props.isRouteActive && "bg-sidebar-row-hover",
+              isFileDragOver && !props.isRouteActive && "glass-fill",
             )}
           />
         }

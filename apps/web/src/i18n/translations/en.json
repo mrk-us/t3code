@@ -7759,7 +7759,6 @@
   "5e26a7ec14a66804": ["Delete thread \"", ["title"], "\"?"],
   "58be89b53188dea6": "This permanently clears conversation history for this thread.",
   "2713f967f437f01d": "Failed to delete thread",
-  "2a75a0477e58f02c": ["Projects: ", ["projects"]],
   "985e9f1dac7c604e": "Search projects",
   "c5411f9b4e5753a8": "Search projects...",
   "a39800db88f2d5c6": ["Project settings for ", ["project"]],
@@ -15580,8 +15579,6 @@
   "b39959839820cb3f": "Typeset LaTeX math, such as $x^2$ or \\[x^2\\], in messages and Markdown previews. The composer keeps TeX source editable.",
   "fbf55f7b88a7ed01": "Reset math rendering to default",
   "742e09370bcf1022": "Render math",
-  "d63c0bde4186681f": "Set how fast panels open and close.",
-  "a7bf434e6b31c8fd": "Panel animation duration",
   "2d88cd7fbd517a40": "Reset panel animations to default",
   "8e7e8ecec78893de": "Reset environment identification to default",
   "1c5bd1c48e01c189": "Environment identification",
@@ -17552,7 +17549,6 @@
   "c25215fb0fe7b236": "Open-source notices are unavailable",
   "dfabc4c20ab78d41": "No licenses match that search.",
   "a6f0345697704afa": "Loading open-source notices…",
-  "b52370a0dcac31a2": "Replay panel animation preview",
   "1ecf552066a9867c": ["Send ", ["signal"]],
   "7048eb1a797cac72": [
     "Send ",
@@ -21009,7 +21005,6 @@
   "5d79960ab601b701": "Choose shortcut",
   "2fbd421139ce3c29": "Go back",
   "c4828c33d09ed09c": "Go forward",
-  "18600b36873c0a35": "T3 Code home",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -22595,6 +22590,11 @@
   "f505b62311ba6476": "Other environments",
   "36fe056f9e13d36f": ["Unpin ", ["label"]],
   "b71568956ab7ff02": ["Pin ", ["label"]],
+  "083f3c6ac7c4cf75": ["Stop filtering threads to ", ["project"]],
+  "aa7231b303e3f4b2": ["Filter threads to ", ["project"]],
+  "fcc8c7e06dc5ada4": "Animate panels as they open and close.",
+  "9ee777dd128be114": "App navigation",
+  "68b319df79ab90f4": "No provider reports subscription limits.",
   "34bb5bc6948a02bf": [
     "Could not load ",
     [

@@ -7960,7 +7960,6 @@
   "5e26a7ec14a66804": ["Thread „", ["title"], "“ löschen?"],
   "58be89b53188dea6": "Dadurch wird der Gesprächsverlauf dieses Threads dauerhaft gelöscht.",
   "2713f967f437f01d": "Thread konnte nicht gelöscht werden",
-  "2a75a0477e58f02c": ["Projekte: ", ["projects"]],
   "985e9f1dac7c604e": "Projekte durchsuchen",
   "c5411f9b4e5753a8": "Projekte durchsuchen...",
   "a39800db88f2d5c6": ["Projekteinstellungen für ", ["project"]],
@@ -15837,8 +15836,6 @@
   "b39959839820cb3f": "LaTeX-Formeln wie $x^2$ oder \\[x^2\\] in Nachrichten und Markdown-Vorschauen setzen. Im Eingabefeld bleibt der TeX-Quelltext bearbeitbar.",
   "fbf55f7b88a7ed01": "Mathe-Darstellung auf Standard zurücksetzen",
   "742e09370bcf1022": "Formeln darstellen",
-  "d63c0bde4186681f": "Lege fest, wie schnell Panels sich öffnen und schließen.",
-  "a7bf434e6b31c8fd": "Dauer der Panel-Animation",
   "2d88cd7fbd517a40": "Panel-Animationen auf Standard zurücksetzen",
   "8e7e8ecec78893de": "Umgebungskennzeichnung auf Standard zurücksetzen",
   "1c5bd1c48e01c189": "Umgebungskennzeichnung",
@@ -17847,7 +17844,6 @@
   "c25215fb0fe7b236": "Open-Source-Hinweise sind nicht verfügbar",
   "dfabc4c20ab78d41": "Keine Lizenzen entsprechen dieser Suche.",
   "a6f0345697704afa": "Open-Source-Hinweise werden geladen…",
-  "b52370a0dcac31a2": "Vorschau der Panel-Animation erneut abspielen",
   "1ecf552066a9867c": [["signal"], " senden"],
   "7048eb1a797cac72": [
     {
@@ -21357,7 +21353,6 @@
   "5d79960ab601b701": "Tastenkürzel wählen",
   "2fbd421139ce3c29": "Zurück",
   "c4828c33d09ed09c": "Vorwärts",
-  "18600b36873c0a35": "T3-Code-Startseite",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -22960,6 +22955,11 @@
   "f505b62311ba6476": "Andere Umgebungen",
   "36fe056f9e13d36f": [["label"], " loslösen"],
   "b71568956ab7ff02": [["label"], " anheften"],
+  "083f3c6ac7c4cf75": ["Threads nicht mehr auf ", ["project"], " filtern"],
+  "aa7231b303e3f4b2": ["Threads auf ", ["project"], " filtern"],
+  "fcc8c7e06dc5ada4": "Panels beim Öffnen und Schließen animieren.",
+  "9ee777dd128be114": "App-Navigation",
+  "68b319df79ab90f4": "Kein Anbieter meldet Abo-Limits.",
   "34bb5bc6948a02bf": [
     "Aktivität für ",
     [

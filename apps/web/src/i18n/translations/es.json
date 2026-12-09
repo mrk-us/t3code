@@ -301,7 +301,7 @@
   "4d4fa2e9cff279f9": [["label"], " activado"],
   "c3ebf54d06929c29": [["label"], " desactivado"],
   "b6bcd5a674924f68": "Pull requests",
-  "b1b6544a2908aef6": "Incidencias",
+  "b1b6544a2908aef6": "Issues",
   "883cb1fd1467ce6f": "Uso",
   "a4656c0da1840e7b": [
     "Usar ",
@@ -7898,7 +7898,6 @@
   "5e26a7ec14a66804": ["¿Eliminar el hilo \"", ["title"], "\"?"],
   "58be89b53188dea6": "Esto borra de forma permanente el historial de conversación de este hilo.",
   "2713f967f437f01d": "No se pudo eliminar el hilo",
-  "2a75a0477e58f02c": ["Proyectos: ", ["projects"]],
   "985e9f1dac7c604e": "Buscar proyectos",
   "c5411f9b4e5753a8": "Buscar proyectos...",
   "a39800db88f2d5c6": ["Ajustes del proyecto ", ["project"]],
@@ -15772,8 +15771,6 @@
   "b39959839820cb3f": "Compone matemáticas LaTeX, como $x^2$ o \\[x^2\\], en los mensajes y las vistas previas de Markdown. El cuadro de mensaje mantiene editable el código TeX.",
   "fbf55f7b88a7ed01": "Restablecer el renderizado matemático al valor predeterminado",
   "742e09370bcf1022": "Renderizar matemáticas",
-  "d63c0bde4186681f": "Define la rapidez con la que se abren y cierran los paneles.",
-  "a7bf434e6b31c8fd": "Duración de la animación de los paneles",
   "2d88cd7fbd517a40": "Restablecer las animaciones de paneles al valor predeterminado",
   "8e7e8ecec78893de": "Restablecer la identificación del entorno al valor predeterminado",
   "1c5bd1c48e01c189": "Identificación del entorno",
@@ -17764,7 +17761,6 @@
   "c25215fb0fe7b236": "Los avisos de código abierto no están disponibles",
   "dfabc4c20ab78d41": "Ninguna licencia coincide con esa búsqueda.",
   "a6f0345697704afa": "Cargando avisos de código abierto…",
-  "b52370a0dcac31a2": "Repetir la vista previa de la animación del panel",
   "1ecf552066a9867c": ["Enviar ", ["signal"]],
   "7048eb1a797cac72": [
     "Enviar ",
@@ -21269,7 +21265,6 @@
   "5d79960ab601b701": "Elegir atajo",
   "2fbd421139ce3c29": "Atrás",
   "c4828c33d09ed09c": "Adelante",
-  "18600b36873c0a35": "Inicio de T3 Code",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -22886,6 +22881,11 @@
   "f505b62311ba6476": "Otros entornos",
   "36fe056f9e13d36f": ["Desfijar ", ["label"]],
   "b71568956ab7ff02": ["Fijar ", ["label"]],
+  "083f3c6ac7c4cf75": ["Dejar de filtrar hilos por ", ["project"]],
+  "aa7231b303e3f4b2": ["Filtrar hilos por ", ["project"]],
+  "fcc8c7e06dc5ada4": "Anima los paneles al abrirse y cerrarse.",
+  "9ee777dd128be114": "Navegación de la app",
+  "68b319df79ab90f4": "Ningún proveedor informa de límites de suscripción.",
   "34bb5bc6948a02bf": [
     "No se pudo cargar la actividad de la ",
     [

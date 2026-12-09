@@ -8670,7 +8670,6 @@
   "5e26a7ec14a66804": ["Usunąć wątek \\\"", ["title"], "\\\"?"],
   "58be89b53188dea6": "To trwale czyści historię konwersacji tego wątku.",
   "2713f967f437f01d": "Nie udało się usunąć wątku",
-  "2a75a0477e58f02c": ["Projekty: ", ["projects"]],
   "985e9f1dac7c604e": "Szukaj projektów",
   "c5411f9b4e5753a8": "Szukaj projektów...",
   "a39800db88f2d5c6": ["Ustawienia projektu dla ", ["project"]],
@@ -17119,8 +17118,6 @@
   "b39959839820cb3f": "Składaj matematykę LaTeX, taką jak $x^2$ albo \\[x^2\\], w wiadomościach i podglądach Markdown. Edytor zachowuje edytowalne źródło TeX.",
   "fbf55f7b88a7ed01": "Przywróć domyślne renderowanie matematyki",
   "742e09370bcf1022": "Renderowanie matematyki",
-  "d63c0bde4186681f": "Ustaw, jak szybko panele się otwierają i zamykają.",
-  "a7bf434e6b31c8fd": "Czas trwania animacji paneli",
   "2d88cd7fbd517a40": "Przywróć domyślne animacje paneli",
   "8e7e8ecec78893de": "Przywróć domyślną identyfikację środowisk",
   "1c5bd1c48e01c189": "Identyfikacja środowisk",
@@ -19193,7 +19190,6 @@
   "c25215fb0fe7b236": "Uwagi open source są niedostępne",
   "dfabc4c20ab78d41": "Żadna licencja nie pasuje do tego wyszukiwania.",
   "a6f0345697704afa": "Wczytywanie uwag open source…",
-  "b52370a0dcac31a2": "Podgląd animacji panelu powtórek",
   "1ecf552066a9867c": ["Wyślij ", ["signal"]],
   "7048eb1a797cac72": [
     "Wyślij ",
@@ -22795,7 +22791,6 @@
   "5d79960ab601b701": "Wybierz skrót",
   "2fbd421139ce3c29": "Wstecz",
   "c4828c33d09ed09c": "Do przodu",
-  "18600b36873c0a35": "Strona główna T3 Code",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -24525,6 +24520,11 @@
   "f505b62311ba6476": "Pozostałe środowiska",
   "36fe056f9e13d36f": ["Odepnij ", ["label"]],
   "b71568956ab7ff02": ["Przypnij ", ["label"]],
+  "083f3c6ac7c4cf75": ["Stop filtering threads to ", ["project"]],
+  "aa7231b303e3f4b2": ["Filter threads to ", ["project"]],
+  "fcc8c7e06dc5ada4": "Animate panels as they open and close.",
+  "9ee777dd128be114": "App navigation",
+  "68b319df79ab90f4": "No provider reports subscription limits.",
   "34bb5bc6948a02bf": [
     "Nie udało się wczytać aktywności ",
     [

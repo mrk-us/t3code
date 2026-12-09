@@ -26,7 +26,7 @@ import type {
 } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { ArrowDownUpIcon, LayersIcon, Plug2Icon } from "lucide-react";
+import { ArrowUpDownIcon, LayersIcon, Plug02Icon } from "~/lib/icons";
 import { msg, T, useGT, useMessages, select } from "gt-react";
 
 import { m } from "~/i18n/messages";
@@ -1285,6 +1285,7 @@ export function PullRequestsPage() {
         mobileSidebarSheetMounted && "hidden",
       )}
       data-workspace-titlebar-controls
+      data-zen-chrome="top"
     >
       {rightPanelState.isOpen ? (
         <RightPanelMaximizeControl
@@ -1393,7 +1394,7 @@ export function PullRequestsPage() {
     </>
   );
   const hostMenuOptions: ReadonlyArray<PullRequestFilterOption<string>> = [
-    { value: "", label: gt({ context: "all hosts" })`All`, Icon: Plug2Icon },
+    { value: "", label: gt({ context: "all hosts" })`All`, Icon: Plug02Icon },
     ...hostEntries.map((entry) => {
       const summary = "configured" in entry ? entry : undefined;
       return {
@@ -1417,7 +1418,7 @@ export function PullRequestsPage() {
   const sortMenu = (
     <PullRequestCompactFilterMenu
       label={gt`Sort pull requests`}
-      triggerIcon={<ArrowDownUpIcon aria-hidden className="size-4" />}
+      triggerIcon={<ArrowUpDownIcon aria-hidden className="size-4" />}
       triggerLabel={gt({ context: "verb, sort a list" })`Sort`}
       outlined
       value={sort}
