@@ -45,7 +45,6 @@ import ThreadSidebar from "./Sidebar";
 import {
   AppNavigationToolbar,
   HistoryNavigationButton,
-  SidebarActionsSlotContext,
   SidebarFloatingFooter,
 } from "./sidebar/SidebarChrome";
 import { isAppModalPage } from "./sidebar/mainAppLocation";
@@ -331,13 +330,7 @@ const TITLEBAR_CONTENT_GAP_PX = 20;
 // Panel rows clear the floating footer by this much.
 const SIDEBAR_PANEL_FOOTER_GAP_PX = 8;
 
-function SidebarControl({
-  showSidebar,
-  onActionsSlotChange,
-}: {
-  readonly showSidebar: boolean;
-  readonly onActionsSlotChange: (slot: HTMLDivElement | null) => void;
-}) {
+function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
   const gt = useGT();
   const router = useRouter();
   const usagePageOpen = useLocation({ select: (location) => location.pathname === "/usage" });
@@ -468,10 +461,6 @@ function SidebarControl({
             }
             side="bottom"
           />
-          <div
-            ref={onActionsSlotChange}
-            className="pointer-events-auto flex items-center gap-1 empty:hidden"
-          />
         </>
       ) : null}
       {isElectron ? (
@@ -516,7 +505,6 @@ export function AppSidebarLayout({
   const [sidebarWidth, setSidebarWidth] = useState(readInitialThreadSidebarWidth);
   // A clamped drag may not change width, so viewport changes need a separate subscription.
   const viewportWidth = useSyncExternalStore(subscribeToViewportWidth, readViewportWidth);
-  const [actionsSlot, setActionsSlot] = useState<HTMLDivElement | null>(null);
   const [footerHeight, setFooterHeight] = useState(0);
   const [observeFooterHeight] = useState(
     () => (node: HTMLDivElement | null) =>
@@ -564,31 +552,29 @@ export function AppSidebarLayout({
         style={sidebarProviderStyle}
       >
         {showSidebar ? (
-          <SidebarActionsSlotContext value={actionsSlot}>
-            <Sidebar
-              side="left"
-              variant="panel"
-              collapsible="offcanvas"
-              data-app-sidebar=""
-              {...sidebarArea}
-              role="navigation"
-              aria-label={gt`Threads`}
-              resizable={{
-                collapseOnResize: true,
-                maxWidth: sidebarMaximumWidth,
-                minWidth: sidebarMinimumWidth,
-                shouldAcceptWidth: ({ currentWidth, nextWidth, wrapper }) =>
-                  nextWidth <= currentWidth ||
-                  wrapper.clientWidth - nextWidth >= THREAD_MAIN_CONTENT_MIN_WIDTH,
-                storageKey: THREAD_SIDEBAR_WIDTH_STORAGE_KEY,
-                onResize: setSidebarWidth,
-              }}
-              style={windowControlsInsetStyle}
-            >
-              <ThreadSidebar routeReveal={sidebarRouteReveal} />
-              <SidebarRail onDoubleClick={resetSidebarWidth} />
-            </Sidebar>
-          </SidebarActionsSlotContext>
+          <Sidebar
+            side="left"
+            variant="panel"
+            collapsible="offcanvas"
+            data-app-sidebar=""
+            {...sidebarArea}
+            role="navigation"
+            aria-label={gt`Threads`}
+            resizable={{
+              collapseOnResize: true,
+              maxWidth: sidebarMaximumWidth,
+              minWidth: sidebarMinimumWidth,
+              shouldAcceptWidth: ({ currentWidth, nextWidth, wrapper }) =>
+                nextWidth <= currentWidth ||
+                wrapper.clientWidth - nextWidth >= THREAD_MAIN_CONTENT_MIN_WIDTH,
+              storageKey: THREAD_SIDEBAR_WIDTH_STORAGE_KEY,
+              onResize: setSidebarWidth,
+            }}
+            style={windowControlsInsetStyle}
+          >
+            <ThreadSidebar routeReveal={sidebarRouteReveal} />
+            <SidebarRail onDoubleClick={resetSidebarWidth} />
+          </Sidebar>
         ) : null}
         {children}
         {showSidebar ? (
@@ -598,7 +584,7 @@ export function AppSidebarLayout({
           </>
         ) : null}
         <BackgroundThreadAnnouncer />
-        <SidebarControl showSidebar={showSidebar} onActionsSlotChange={setActionsSlot} />
+        <SidebarControl showSidebar={showSidebar} />
         {isElectron ? <HistorySwipeNavigation /> : null}
       </SidebarProvider>
     </PanelAnimationSuppressionProvider>

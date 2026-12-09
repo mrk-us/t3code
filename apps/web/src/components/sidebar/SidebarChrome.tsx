@@ -7,8 +7,7 @@ import {
   GitPullRequestIcon,
   Settings02Icon,
 } from "~/lib/icons";
-import { createContext, use, type ComponentProps, type ReactNode } from "react";
-import { createPortal } from "react-dom";
+import { type ComponentProps, type ReactNode } from "react";
 import { useGT } from "gt-react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 
@@ -39,15 +38,6 @@ import { SidebarProviderUpdatePill } from "./SidebarProviderUpdatePill";
 import { SidebarUpdateArchitectureWarning, SidebarUpdatePill } from "./SidebarUpdatePill";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { UsageLimitsHoverCard } from "../usage/UsageLimitsHoverCard";
-
-/** The floating top-left group's slot for the thread sidebar's own actions. */
-export const SidebarActionsSlotContext = createContext<HTMLElement | null>(null);
-
-/** Renders the thread sidebar's search and new-thread actions beside the sidebar toggle. */
-export function SidebarActionsPortal({ children }: { children: ReactNode }) {
-  const slot = use(SidebarActionsSlotContext);
-  return slot ? createPortal(children, slot) : null;
-}
 
 export function HistoryNavigationButton({ direction }: { direction: HistoryDirection }) {
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);

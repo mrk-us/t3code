@@ -41,7 +41,7 @@ export function SidebarThreadSearchField({
   const activeResultExists = resultsVisible && activeSearchResultIndex < searchResultCount;
 
   return (
-    <div className="glass-fill flex h-9 glass-edge-faint focus-within:glass-edge min-w-0 items-center gap-2 rounded-2xl px-2.5 text-sm font-medium text-sidebar-muted-foreground focus-within:text-sidebar-foreground">
+    <div className="glass-fill flex h-(--workspace-titlebar-control-size) flex-1 glass-edge-faint focus-within:glass-edge min-w-0 items-center gap-2 rounded-2xl px-2.5 text-sm font-medium text-sidebar-muted-foreground focus-within:text-sidebar-foreground">
       <SearchIcon className="size-4 shrink-0" />
       <SidebarInput
         ref={searchInputRef}

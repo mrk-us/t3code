@@ -292,7 +292,6 @@ import {
   SidebarThreadGroup,
   useSidebarOutlines,
 } from "./sidebar/SidebarThreadGroup";
-import { SidebarActionsPortal } from "./sidebar/SidebarChrome";
 import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { onNavigationBlocked } from "../lib/navigationBlockers";
 import { SidebarFloatingIconButton, SidebarThreadSearchField } from "./sidebar/SidebarThreadHeader";
@@ -3577,387 +3576,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const showProjectFilter = chosenProjectGroups.length > 0 && !isSearchingThreads;
   return (
     <SidebarFolderDrop>
-      <SidebarActionsPortal>
-        <Combobox
-          items={projectScopeItems}
-          filteredItems={filteredProjectScopeItems}
-          autoHighlight
-          itemToStringLabel={(item) => item.label}
-          isItemEqualToValue={(a, b) => a.value === b.value}
-          open={projectScopeMenuState.open}
-          onOpenChange={(open, eventDetails) => {
-            if (eventDetails.isCanceled) return;
-            if (open) suppressNextScopeChangeRef.current = false;
-            dispatchProjectScopeMenu({ type: "open-changed", open });
-          }}
-          onItemHighlighted={(item) => {
-            highlightedProjectScopeKeyRef.current = item?.value ?? null;
-          }}
-          value={selectedProjectScopeItem}
-          onValueChange={(item, eventDetails) => {
-            if (suppressNextScopeChangeRef.current) {
-              suppressNextScopeChangeRef.current = false;
-              return;
-            }
-            if (!item) return;
-            if (item.value === ADD_PROJECT_SCOPE_ITEM_VALUE) {
-              dispatchProjectScopeMenu({ type: "open-changed", open: false });
-              openAddProjectCommandPalette();
-            } else if (item.value === "all") {
-              setProjectScopeKeys([]);
-            } else if (eventDetails.event instanceof MouseEvent && eventDetails.event.shiftKey) {
-              // Canceling skips Base UI's commit, which would freeze the search query, and its close.
-              eventDetails.cancel();
-              toggleProjectScopeKey(item.value);
-            } else {
-              setProjectScopeKeys([item.value]);
-            }
-          }}
-        >
-          <ComboboxTrigger
-            render={
-              <SidebarFloatingIconButton
-                label={
-                  scopedProjectGroups.length > 0
-                    ? gt`Filter projects: ${{
-                        projects: scopedProjectGroups
-                          .map((project) => project.displayName)
-                          .join(", "),
-                      }}`
-                    : gt`Filter projects`
-                }
-                aria-pressed={scopedProjectGroups.length > 0}
-              />
-            }
-          >
-            <FilterMailIcon className="size-4" />
-          </ComboboxTrigger>
-          {/* Refocusing the trigger after a pointer close shows its focus ring and opens its tooltip. */}
-          <ComboboxPopup
-            align="start"
-            collisionAvoidance={{ side: "flip", align: "shift" }}
-            className="w-[min(18rem,var(--available-width))] overflow-hidden"
-            finalFocus={(closeType) => closeType === "keyboard"}
-            render={<TooltipScrollDismissArea holdPositionOnExit />}
-          >
-            <ComboboxSearchInput
-              aria-label={gt`Search projects`}
-              placeholder={gt`Search projects...`}
-              value={projectScopeMenuState.query}
-              onKeyDown={(event) => {
-                if (
-                  event.defaultPrevented ||
-                  event.nativeEvent.isComposing ||
-                  event.keyCode === 229
-                ) {
-                  return;
-                }
-                const scopeKey = highlightedProjectScopeKeyRef.current;
-                const project = scopeKey ? projectGroupByScopeKey.get(scopeKey) : null;
-                // The thread pin shortcut pins the highlighted project here.
-                if (project && canPinProject(project) && isProjectPinShortcut(event, keybindings)) {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  toggleProjectGroupPin(project);
-                  return;
-                }
-                if (event.ctrlKey || event.altKey || event.metaKey) return;
-                if (event.shiftKey && event.key === "Enter") {
-                  if (!project) return;
-                  event.preventDefault();
-                  toggleProjectScopeKey(project.projectKey);
-                  return;
-                }
-                if (event.key !== "ContextMenu" && !(event.shiftKey && event.key === "F10")) {
-                  return;
-                }
-                if (project) handleProjectSettings(event, project);
-              }}
-              onChange={(event) =>
-                dispatchProjectScopeMenu({
-                  type: "query-changed",
-                  query: event.target.value,
-                })
-              }
-            />
-            <ComboboxEmpty>
-              <T>No matching projects.</T>
-            </ComboboxEmpty>
-            <ComboboxList aria-multiselectable>
-              {(item: (typeof projectScopeItems)[number]) => {
-                if (item.value === ADD_PROJECT_SCOPE_ITEM_VALUE) {
-                  return (
-                    <ComboboxItem key={item.value} hideIndicator value={item}>
-                      <FolderPlusIcon className="size-4 shrink-0" />
-                      <span className="min-w-0 truncate text-sm">{item.label}</span>
-                      {/* Keeps "Add project" as tall as the project rows. */}
-                      <span className="ml-auto size-7 shrink-0 sm:size-6" />
-                    </ComboboxItem>
-                  );
-                }
-                const project = projectGroupByScopeKey.get(item.value) ?? null;
-                const isSelected = project
-                  ? projectScopeKeys.includes(item.value)
-                  : projectScopeKeys.length === 0;
-                return (
-                  <ComboboxItem
-                    key={item.value}
-                    hideIndicator
-                    value={item}
-                    aria-selected={isSelected}
-                    // The icon badge marks selection; Base UI's single value would shade one row.
-                    data-selected={undefined}
-                    onContextMenu={(event) => {
-                      if (project) handleProjectSettings(event, project);
-                    }}
-                  >
-                    <ProjectScopeRowIcon isSelected={isSelected}>
-                      {project ? (
-                        <ProjectFavicon
-                          project={project}
-                          fallbackProjects={groupIconFallbacks(project.memberProjects, project)}
-                          className="size-4 shrink-0"
-                        />
-                      ) : (
-                        <FolderIcon className="size-4 shrink-0" />
-                      )}
-                    </ProjectScopeRowIcon>
-                    <span className="min-w-0 truncate text-sm">{item.label}</span>
-                    {project && showProjectEnvironments ? (
-                      <ProjectEnvironmentBadge
-                        group={project}
-                        primaryEnvironmentId={primaryEnvironmentId}
-                        machineByEnvironmentId={environmentMachineById}
-                      />
-                    ) : null}
-                    {project ? (
-                      <ProjectRowActions
-                        pin={
-                          canPinProject(project) ? (
-                            <ProjectPinButton
-                              name={project.displayName}
-                              pinned={project.pinned}
-                              shortcutLabel={shortcutLabelForCommand(keybindings, "thread.pin")}
-                              onToggle={() => toggleProjectGroupPin(project)}
-                            />
-                          ) : null
-                        }
-                        settings={
-                          <Button
-                            size="icon-xs"
-                            variant="ghost-muted"
-                            tabIndex={-1}
-                            aria-hidden="true"
-                            title={gt`Project settings for ${{ project: project.displayName }}`}
-                            onPointerDown={(event) => event.stopPropagation()}
-                            onClick={(event) => {
-                              void handleProjectSettings(event, project);
-                            }}
-                          >
-                            <Settings02Icon className="size-3.5" />
-                          </Button>
-                        }
-                      />
-                    ) : (
-                      // Keeps "All projects" as tall as the project rows.
-                      <span className="ml-auto size-7 shrink-0 sm:size-6" />
-                    )}
-                  </ComboboxItem>
-                );
-              }}
-            </ComboboxList>
-          </ComboboxPopup>
-        </Combobox>
-        <Combobox
-          items={newThreadMenuItems}
-          filteredItems={newThreadMenuItems}
-          autoHighlight
-          itemToStringLabel={(item) => item.label}
-          isItemEqualToValue={(a, b) => a.value === b.value}
-          open={newThreadMenuState.open}
-          onOpenChange={(open, eventDetails) => {
-            if (eventDetails.isCanceled) return;
-            if (open && eventDetails.event instanceof MouseEvent && eventDetails.event.shiftKey) {
-              eventDetails.cancel();
-              startNewThreadInCurrentProject();
-              return;
-            }
-            if (open) suppressNextScopeChangeRef.current = false;
-            dispatchNewThreadMenu({ type: "open-changed", open });
-          }}
-          onItemHighlighted={(item) => {
-            highlightedProjectScopeKeyRef.current = item?.value ?? null;
-          }}
-          // Picking a row is an action, never a lasting selection.
-          value={null}
-          onValueChange={(item) => {
-            if (suppressNextScopeChangeRef.current) {
-              suppressNextScopeChangeRef.current = false;
-              return;
-            }
-            if (!item) return;
-            if (item.value === ADD_PROJECT_SCOPE_ITEM_VALUE) {
-              dispatchNewThreadMenu({ type: "open-changed", open: false });
-              openAddProjectCommandPalette();
-              return;
-            }
-            if (item.value === NEW_THREAD_HERE_ITEM_VALUE) {
-              startNewThreadInCurrentProject();
-              return;
-            }
-            const project = projectGroupByScopeKey.get(item.value);
-            if (!project) return;
-            startThreadInProjectFolder(project);
-          }}
-        >
-          <ComboboxTrigger
-            render={
-              <SidebarFloatingIconButton
-                label={gt`New thread`}
-                tooltip={
-                  <span className="flex flex-col gap-0.5">
-                    <span>{newThreadLabel}</span>
-                    <span className="text-muted-foreground">
-                      {newThreadInProjectShortcutLabel
-                        ? gt`New thread in current project: Shift+click (${{ shortcut: newThreadInProjectShortcutLabel }})`
-                        : gt`New thread in current project: Shift+click`}
-                    </span>
-                  </span>
-                }
-              />
-            }
-          >
-            <PlusIcon className="size-4" />
-          </ComboboxTrigger>
-          {/* Refocusing the trigger after a pointer close shows its focus ring and opens its tooltip. */}
-          <ComboboxPopup
-            align="start"
-            collisionAvoidance={{ side: "flip", align: "shift" }}
-            className="w-[min(18rem,var(--available-width))] overflow-hidden"
-            finalFocus={(closeType) => closeType === "keyboard"}
-            render={<TooltipScrollDismissArea holdPositionOnExit />}
-          >
-            <ComboboxSearchInput
-              aria-label={gt`Search projects`}
-              placeholder={gt`Search projects...`}
-              value={newThreadMenuState.query}
-              onKeyDown={(event) => {
-                if (
-                  event.defaultPrevented ||
-                  event.nativeEvent.isComposing ||
-                  event.keyCode === 229
-                ) {
-                  return;
-                }
-                const scopeKey = highlightedProjectScopeKeyRef.current;
-                const project = scopeKey ? projectGroupByScopeKey.get(scopeKey) : null;
-                // The thread pin shortcut pins the highlighted project here.
-                if (project && canPinProject(project) && isProjectPinShortcut(event, keybindings)) {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  toggleProjectGroupPin(project);
-                  return;
-                }
-                if (event.ctrlKey || event.altKey || event.metaKey) return;
-                if (event.key !== "ContextMenu" && !(event.shiftKey && event.key === "F10")) {
-                  return;
-                }
-                if (project) handleProjectSettings(event, project);
-              }}
-              onChange={(event) =>
-                dispatchNewThreadMenu({
-                  type: "query-changed",
-                  query: event.target.value,
-                })
-              }
-            />
-            <ComboboxEmpty>
-              <T>No matching projects.</T>
-            </ComboboxEmpty>
-            <ComboboxList>
-              {(item: (typeof newThreadMenuItems)[number]) => {
-                if (
-                  item.value === ADD_PROJECT_SCOPE_ITEM_VALUE ||
-                  item.value === NEW_THREAD_HERE_ITEM_VALUE
-                ) {
-                  const Icon =
-                    item.value === ADD_PROJECT_SCOPE_ITEM_VALUE ? FolderPlusIcon : PlusIcon;
-                  return (
-                    <ComboboxItem key={item.value} hideIndicator value={item}>
-                      <Icon className="size-4 shrink-0" />
-                      <span className="min-w-0 truncate text-sm">{item.label}</span>
-                      {/* Keeps action rows as tall as the project rows. */}
-                      <span className="ml-auto size-7 shrink-0 sm:size-6" />
-                    </ComboboxItem>
-                  );
-                }
-                const project = projectGroupByScopeKey.get(item.value) ?? null;
-                return (
-                  <ComboboxItem
-                    key={item.value}
-                    hideIndicator
-                    value={item}
-                    onContextMenu={(event) => {
-                      if (project) handleProjectSettings(event, project);
-                    }}
-                  >
-                    <ProjectScopeRowIcon isSelected={false}>
-                      {project ? (
-                        <ProjectFavicon
-                          project={project}
-                          fallbackProjects={groupIconFallbacks(project.memberProjects, project)}
-                          className="size-4 shrink-0"
-                        />
-                      ) : (
-                        <FolderIcon className="size-4 shrink-0" />
-                      )}
-                    </ProjectScopeRowIcon>
-                    <span className="min-w-0 truncate text-sm">{item.label}</span>
-                    {project && showProjectEnvironments ? (
-                      <ProjectEnvironmentBadge
-                        group={project}
-                        primaryEnvironmentId={primaryEnvironmentId}
-                        machineByEnvironmentId={environmentMachineById}
-                      />
-                    ) : null}
-                    {project ? (
-                      <ProjectRowActions
-                        pin={
-                          canPinProject(project) ? (
-                            <ProjectPinButton
-                              name={project.displayName}
-                              pinned={project.pinned}
-                              shortcutLabel={shortcutLabelForCommand(keybindings, "thread.pin")}
-                              onToggle={() => toggleProjectGroupPin(project)}
-                            />
-                          ) : null
-                        }
-                        settings={
-                          <>
-                            <Button
-                              size="icon-xs"
-                              variant="ghost-muted"
-                              tabIndex={-1}
-                              aria-hidden="true"
-                              title={gt`Project settings for ${{ project: project.displayName }}`}
-                              onPointerDown={(event) => event.stopPropagation()}
-                              onClick={(event) => {
-                                void handleProjectSettings(event, project);
-                              }}
-                            >
-                              <Settings02Icon className="size-3.5" />
-                            </Button>
-                          </>
-                        }
-                      />
-                    ) : null}
-                  </ComboboxItem>
-                );
-              }}
-            </ComboboxList>
-          </ComboboxPopup>
-        </Combobox>
-      </SidebarActionsPortal>
       {isMobile ? (
         // The sheet covers the floating controls, so it carries its own way out.
         <div className="flex h-(--workspace-topbar-height) shrink-0 items-center gap-1 ps-3">
@@ -3970,20 +3588,434 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         fixedHeader={
           <SidebarGroup className="z-[1]">
             <div className="flex flex-col gap-1" data-sidebar-stagger="">
-              <SidebarThreadSearchField
-                searchInputRef={threadSearchInputRef}
-                searchQuery={threadSearchQuery}
-                onSearchQueryChange={(value) => {
-                  setThreadSearchQuery(value);
-                  setScrollActiveSearchResult(true);
-                  setSearchHighlightKey(null);
-                }}
-                onSearchKeyDown={handleThreadSearchKeyDown}
-                isSearching={isSearchingThreads}
-                searchResultCount={threadSearchResults.length}
-                activeSearchResultIndex={activeSearchResultIndex}
-                onClearSearch={clearThreadSearch}
-              />
+              <div className="flex min-w-0 items-center gap-1">
+                <SidebarThreadSearchField
+                  searchInputRef={threadSearchInputRef}
+                  searchQuery={threadSearchQuery}
+                  onSearchQueryChange={(value) => {
+                    setThreadSearchQuery(value);
+                    setScrollActiveSearchResult(true);
+                    setSearchHighlightKey(null);
+                  }}
+                  onSearchKeyDown={handleThreadSearchKeyDown}
+                  isSearching={isSearchingThreads}
+                  searchResultCount={threadSearchResults.length}
+                  activeSearchResultIndex={activeSearchResultIndex}
+                  onClearSearch={clearThreadSearch}
+                />
+                <Combobox
+                  items={projectScopeItems}
+                  filteredItems={filteredProjectScopeItems}
+                  autoHighlight
+                  itemToStringLabel={(item) => item.label}
+                  isItemEqualToValue={(a, b) => a.value === b.value}
+                  open={projectScopeMenuState.open}
+                  onOpenChange={(open, eventDetails) => {
+                    if (eventDetails.isCanceled) return;
+                    if (open) suppressNextScopeChangeRef.current = false;
+                    dispatchProjectScopeMenu({ type: "open-changed", open });
+                  }}
+                  onItemHighlighted={(item) => {
+                    highlightedProjectScopeKeyRef.current = item?.value ?? null;
+                  }}
+                  value={selectedProjectScopeItem}
+                  onValueChange={(item, eventDetails) => {
+                    if (suppressNextScopeChangeRef.current) {
+                      suppressNextScopeChangeRef.current = false;
+                      return;
+                    }
+                    if (!item) return;
+                    if (item.value === ADD_PROJECT_SCOPE_ITEM_VALUE) {
+                      dispatchProjectScopeMenu({ type: "open-changed", open: false });
+                      openAddProjectCommandPalette();
+                    } else if (item.value === "all") {
+                      setProjectScopeKeys([]);
+                    } else if (
+                      eventDetails.event instanceof MouseEvent &&
+                      eventDetails.event.shiftKey
+                    ) {
+                      // Canceling skips Base UI's commit, which would freeze the search query, and its close.
+                      eventDetails.cancel();
+                      toggleProjectScopeKey(item.value);
+                    } else {
+                      setProjectScopeKeys([item.value]);
+                    }
+                  }}
+                >
+                  <ComboboxTrigger
+                    render={
+                      <SidebarFloatingIconButton
+                        label={
+                          scopedProjectGroups.length > 0
+                            ? gt`Filter projects: ${{
+                                projects: scopedProjectGroups
+                                  .map((project) => project.displayName)
+                                  .join(", "),
+                              }}`
+                            : gt`Filter projects`
+                        }
+                        aria-pressed={scopedProjectGroups.length > 0}
+                      />
+                    }
+                  >
+                    <FilterMailIcon className="size-4" />
+                  </ComboboxTrigger>
+                  {/* Refocusing the trigger after a pointer close shows its focus ring and opens its tooltip. */}
+                  <ComboboxPopup
+                    align="start"
+                    collisionAvoidance={{ side: "flip", align: "shift" }}
+                    className="w-[min(18rem,var(--available-width))] overflow-hidden"
+                    finalFocus={(closeType) => closeType === "keyboard"}
+                    render={<TooltipScrollDismissArea holdPositionOnExit />}
+                  >
+                    <ComboboxSearchInput
+                      aria-label={gt`Search projects`}
+                      placeholder={gt`Search projects...`}
+                      value={projectScopeMenuState.query}
+                      onKeyDown={(event) => {
+                        if (
+                          event.defaultPrevented ||
+                          event.nativeEvent.isComposing ||
+                          event.keyCode === 229
+                        ) {
+                          return;
+                        }
+                        const scopeKey = highlightedProjectScopeKeyRef.current;
+                        const project = scopeKey ? projectGroupByScopeKey.get(scopeKey) : null;
+                        // The thread pin shortcut pins the highlighted project here.
+                        if (
+                          project &&
+                          canPinProject(project) &&
+                          isProjectPinShortcut(event, keybindings)
+                        ) {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          toggleProjectGroupPin(project);
+                          return;
+                        }
+                        if (event.ctrlKey || event.altKey || event.metaKey) return;
+                        if (event.shiftKey && event.key === "Enter") {
+                          if (!project) return;
+                          event.preventDefault();
+                          toggleProjectScopeKey(project.projectKey);
+                          return;
+                        }
+                        if (
+                          event.key !== "ContextMenu" &&
+                          !(event.shiftKey && event.key === "F10")
+                        ) {
+                          return;
+                        }
+                        if (project) handleProjectSettings(event, project);
+                      }}
+                      onChange={(event) =>
+                        dispatchProjectScopeMenu({
+                          type: "query-changed",
+                          query: event.target.value,
+                        })
+                      }
+                    />
+                    <ComboboxEmpty>
+                      <T>No matching projects.</T>
+                    </ComboboxEmpty>
+                    <ComboboxList aria-multiselectable>
+                      {(item: (typeof projectScopeItems)[number]) => {
+                        if (item.value === ADD_PROJECT_SCOPE_ITEM_VALUE) {
+                          return (
+                            <ComboboxItem key={item.value} hideIndicator value={item}>
+                              <FolderPlusIcon className="size-4 shrink-0" />
+                              <span className="min-w-0 truncate text-sm">{item.label}</span>
+                              {/* Keeps "Add project" as tall as the project rows. */}
+                              <span className="ml-auto size-7 shrink-0 sm:size-6" />
+                            </ComboboxItem>
+                          );
+                        }
+                        const project = projectGroupByScopeKey.get(item.value) ?? null;
+                        const isSelected = project
+                          ? projectScopeKeys.includes(item.value)
+                          : projectScopeKeys.length === 0;
+                        return (
+                          <ComboboxItem
+                            key={item.value}
+                            hideIndicator
+                            value={item}
+                            aria-selected={isSelected}
+                            // The icon badge marks selection; Base UI's single value would shade one row.
+                            data-selected={undefined}
+                            onContextMenu={(event) => {
+                              if (project) handleProjectSettings(event, project);
+                            }}
+                          >
+                            <ProjectScopeRowIcon isSelected={isSelected}>
+                              {project ? (
+                                <ProjectFavicon
+                                  project={project}
+                                  fallbackProjects={groupIconFallbacks(
+                                    project.memberProjects,
+                                    project,
+                                  )}
+                                  className="size-4 shrink-0"
+                                />
+                              ) : (
+                                <FolderIcon className="size-4 shrink-0" />
+                              )}
+                            </ProjectScopeRowIcon>
+                            <span className="min-w-0 truncate text-sm">{item.label}</span>
+                            {project && showProjectEnvironments ? (
+                              <ProjectEnvironmentBadge
+                                group={project}
+                                primaryEnvironmentId={primaryEnvironmentId}
+                                machineByEnvironmentId={environmentMachineById}
+                              />
+                            ) : null}
+                            {project ? (
+                              <ProjectRowActions
+                                pin={
+                                  canPinProject(project) ? (
+                                    <ProjectPinButton
+                                      name={project.displayName}
+                                      pinned={project.pinned}
+                                      shortcutLabel={shortcutLabelForCommand(
+                                        keybindings,
+                                        "thread.pin",
+                                      )}
+                                      onToggle={() => toggleProjectGroupPin(project)}
+                                    />
+                                  ) : null
+                                }
+                                settings={
+                                  <Button
+                                    size="icon-xs"
+                                    variant="ghost-muted"
+                                    tabIndex={-1}
+                                    aria-hidden="true"
+                                    title={gt`Project settings for ${{ project: project.displayName }}`}
+                                    onPointerDown={(event) => event.stopPropagation()}
+                                    onClick={(event) => {
+                                      void handleProjectSettings(event, project);
+                                    }}
+                                  >
+                                    <Settings02Icon className="size-3.5" />
+                                  </Button>
+                                }
+                              />
+                            ) : (
+                              // Keeps "All projects" as tall as the project rows.
+                              <span className="ml-auto size-7 shrink-0 sm:size-6" />
+                            )}
+                          </ComboboxItem>
+                        );
+                      }}
+                    </ComboboxList>
+                  </ComboboxPopup>
+                </Combobox>
+                <Combobox
+                  items={newThreadMenuItems}
+                  filteredItems={newThreadMenuItems}
+                  autoHighlight
+                  itemToStringLabel={(item) => item.label}
+                  isItemEqualToValue={(a, b) => a.value === b.value}
+                  open={newThreadMenuState.open}
+                  onOpenChange={(open, eventDetails) => {
+                    if (eventDetails.isCanceled) return;
+                    if (
+                      open &&
+                      eventDetails.event instanceof MouseEvent &&
+                      eventDetails.event.shiftKey
+                    ) {
+                      eventDetails.cancel();
+                      startNewThreadInCurrentProject();
+                      return;
+                    }
+                    if (open) suppressNextScopeChangeRef.current = false;
+                    dispatchNewThreadMenu({ type: "open-changed", open });
+                  }}
+                  onItemHighlighted={(item) => {
+                    highlightedProjectScopeKeyRef.current = item?.value ?? null;
+                  }}
+                  // Picking a row is an action, never a lasting selection.
+                  value={null}
+                  onValueChange={(item) => {
+                    if (suppressNextScopeChangeRef.current) {
+                      suppressNextScopeChangeRef.current = false;
+                      return;
+                    }
+                    if (!item) return;
+                    if (item.value === ADD_PROJECT_SCOPE_ITEM_VALUE) {
+                      dispatchNewThreadMenu({ type: "open-changed", open: false });
+                      openAddProjectCommandPalette();
+                      return;
+                    }
+                    if (item.value === NEW_THREAD_HERE_ITEM_VALUE) {
+                      startNewThreadInCurrentProject();
+                      return;
+                    }
+                    const project = projectGroupByScopeKey.get(item.value);
+                    if (!project) return;
+                    startThreadInProjectFolder(project);
+                  }}
+                >
+                  <ComboboxTrigger
+                    render={
+                      <SidebarFloatingIconButton
+                        label={gt`New thread`}
+                        tooltip={
+                          <span className="flex flex-col gap-0.5">
+                            <span>{newThreadLabel}</span>
+                            <span className="text-muted-foreground">
+                              {newThreadInProjectShortcutLabel
+                                ? gt`New thread in current project: Shift+click (${{ shortcut: newThreadInProjectShortcutLabel }})`
+                                : gt`New thread in current project: Shift+click`}
+                            </span>
+                          </span>
+                        }
+                      />
+                    }
+                  >
+                    <PlusIcon className="size-4" />
+                  </ComboboxTrigger>
+                  {/* Refocusing the trigger after a pointer close shows its focus ring and opens its tooltip. */}
+                  <ComboboxPopup
+                    align="start"
+                    collisionAvoidance={{ side: "flip", align: "shift" }}
+                    className="w-[min(18rem,var(--available-width))] overflow-hidden"
+                    finalFocus={(closeType) => closeType === "keyboard"}
+                    render={<TooltipScrollDismissArea holdPositionOnExit />}
+                  >
+                    <ComboboxSearchInput
+                      aria-label={gt`Search projects`}
+                      placeholder={gt`Search projects...`}
+                      value={newThreadMenuState.query}
+                      onKeyDown={(event) => {
+                        if (
+                          event.defaultPrevented ||
+                          event.nativeEvent.isComposing ||
+                          event.keyCode === 229
+                        ) {
+                          return;
+                        }
+                        const scopeKey = highlightedProjectScopeKeyRef.current;
+                        const project = scopeKey ? projectGroupByScopeKey.get(scopeKey) : null;
+                        // The thread pin shortcut pins the highlighted project here.
+                        if (
+                          project &&
+                          canPinProject(project) &&
+                          isProjectPinShortcut(event, keybindings)
+                        ) {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          toggleProjectGroupPin(project);
+                          return;
+                        }
+                        if (event.ctrlKey || event.altKey || event.metaKey) return;
+                        if (
+                          event.key !== "ContextMenu" &&
+                          !(event.shiftKey && event.key === "F10")
+                        ) {
+                          return;
+                        }
+                        if (project) handleProjectSettings(event, project);
+                      }}
+                      onChange={(event) =>
+                        dispatchNewThreadMenu({
+                          type: "query-changed",
+                          query: event.target.value,
+                        })
+                      }
+                    />
+                    <ComboboxEmpty>
+                      <T>No matching projects.</T>
+                    </ComboboxEmpty>
+                    <ComboboxList>
+                      {(item: (typeof newThreadMenuItems)[number]) => {
+                        if (
+                          item.value === ADD_PROJECT_SCOPE_ITEM_VALUE ||
+                          item.value === NEW_THREAD_HERE_ITEM_VALUE
+                        ) {
+                          const Icon =
+                            item.value === ADD_PROJECT_SCOPE_ITEM_VALUE ? FolderPlusIcon : PlusIcon;
+                          return (
+                            <ComboboxItem key={item.value} hideIndicator value={item}>
+                              <Icon className="size-4 shrink-0" />
+                              <span className="min-w-0 truncate text-sm">{item.label}</span>
+                              {/* Keeps action rows as tall as the project rows. */}
+                              <span className="ml-auto size-7 shrink-0 sm:size-6" />
+                            </ComboboxItem>
+                          );
+                        }
+                        const project = projectGroupByScopeKey.get(item.value) ?? null;
+                        return (
+                          <ComboboxItem
+                            key={item.value}
+                            hideIndicator
+                            value={item}
+                            onContextMenu={(event) => {
+                              if (project) handleProjectSettings(event, project);
+                            }}
+                          >
+                            <ProjectScopeRowIcon isSelected={false}>
+                              {project ? (
+                                <ProjectFavicon
+                                  project={project}
+                                  fallbackProjects={groupIconFallbacks(
+                                    project.memberProjects,
+                                    project,
+                                  )}
+                                  className="size-4 shrink-0"
+                                />
+                              ) : (
+                                <FolderIcon className="size-4 shrink-0" />
+                              )}
+                            </ProjectScopeRowIcon>
+                            <span className="min-w-0 truncate text-sm">{item.label}</span>
+                            {project && showProjectEnvironments ? (
+                              <ProjectEnvironmentBadge
+                                group={project}
+                                primaryEnvironmentId={primaryEnvironmentId}
+                                machineByEnvironmentId={environmentMachineById}
+                              />
+                            ) : null}
+                            {project ? (
+                              <ProjectRowActions
+                                pin={
+                                  canPinProject(project) ? (
+                                    <ProjectPinButton
+                                      name={project.displayName}
+                                      pinned={project.pinned}
+                                      shortcutLabel={shortcutLabelForCommand(
+                                        keybindings,
+                                        "thread.pin",
+                                      )}
+                                      onToggle={() => toggleProjectGroupPin(project)}
+                                    />
+                                  ) : null
+                                }
+                                settings={
+                                  <>
+                                    <Button
+                                      size="icon-xs"
+                                      variant="ghost-muted"
+                                      tabIndex={-1}
+                                      aria-hidden="true"
+                                      title={gt`Project settings for ${{ project: project.displayName }}`}
+                                      onPointerDown={(event) => event.stopPropagation()}
+                                      onClick={(event) => {
+                                        void handleProjectSettings(event, project);
+                                      }}
+                                    >
+                                      <Settings02Icon className="size-3.5" />
+                                    </Button>
+                                  </>
+                                }
+                              />
+                            ) : null}
+                          </ComboboxItem>
+                        );
+                      }}
+                    </ComboboxList>
+                  </ComboboxPopup>
+                </Combobox>
+              </div>
               {showProjectFilter ? (
                 <div className="flex h-8 min-w-0 items-center gap-2 px-2.5 text-xs text-sidebar-muted-foreground">
                   <span className="flex shrink-0">
